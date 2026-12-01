@@ -1,3 +1,12 @@
+import { buildApp } from "./app.js";
 import { config } from "./config/env.js";
 
-console.log(`TerraLedger blockchain service starting on port ${config.PORT} (network: ${config.CARDANO_NETWORK})`);
+const app = buildApp();
+
+try {
+  // 127.0.0.1 = only reachable from this computer, not your Wi-Fi network.
+  await app.listen({ port: config.PORT, host: "127.0.0.1" });
+} catch (err) {
+  app.log.error(err);
+  process.exit(1);
+}
