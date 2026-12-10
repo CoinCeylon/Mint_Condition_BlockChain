@@ -1,0 +1,11 @@
+export type User = {id:string; full_name:string; email:string; role:string; organisation:{id:string;name:string}};
+export type Case = {id:string;case_reference:string;parcel_ref:string;title:string;case_type:string;status:string;created_at:string;document_count?:number};
+export type Document = {id:string;filename:string;document_type:string;sha256_hash:string;uploaded_at:string;supersedes_document_id:string|null};
+export type Transaction = {id:string;event_id:string;network:string;tx_id:string|null;status:string;explorer_url:string|null;failure_reason:string|null;stale?:boolean};
+export type Event = {event_id:string;event_type:string;created_at:string;actor:{full_name:string};document:Document|null;commitment:string;anchor:Transaction|null};
+export type Flag = {id:string;flag_type:string;description:string;status:string;resolution_notes:string|null;detected_at:string};
+export type Reference = {id:string;source_system:string;reference_type:string;reference_value:string};
+export type Timeline = {case:Case;events:Event[];flags:Flag[]};
+export type Check = {result:string;computed_hash:string;stored_hash?:string|null;matches?:{document_id:string;filename:string;case_reference:string;superseded_by:string|null;commitment_valid:boolean}[];document_type?:string};
+export type Report = {report_id:string;token:string;verify_url:string;qr_png_data_url:string;expires_at:string};
+export type PublicReport = {organisation:string;case_reference:string;generated_at:string;expires_at:string;documents:{document_type:string;sha256_hash:string;uploaded_at:string;anchor:Transaction|null}[];disclaimer:string};
