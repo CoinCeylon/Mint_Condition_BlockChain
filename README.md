@@ -88,6 +88,14 @@ flowchart LR
 
 ## Getting Started
 
+### Docker Compose
+
+```sh
+docker compose up --build
+```
+
+Open the frontend at http://localhost:5173 and the API documentation at http://localhost:8000/docs. The blockchain service still runs separately; configure `CHAIN_SERVICE_URL` and `CHAIN_SERVICE_KEY` as needed. For phone-accessible QR links, see [`frontend/README.md`](frontend/README.md).
+
 ### Backend
 
 ```powershell
@@ -111,9 +119,9 @@ npm run dev
 
 ### Frontend
 
-_Coming soon._
+See [`frontend/README.md`](frontend/README.md) for setup, API configuration and phone-accessible QR testing.
 
-> A one-command Docker Compose setup is planned.
+> Docker Compose starts the frontend, backend, database and object storage; start the blockchain service separately for Cardano operations.
 
 ## Configuration
 

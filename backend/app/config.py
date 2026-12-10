@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     s3_secret_key: str = "minioadmin"
     s3_bucket: str = "terraledger-docs"
 
-    chain_service_url: str = "http://localhost:3000"
+    chain_service_url: str = "http://localhost:4000"
     chain_service_key: str = ""
     chain_network: str = "preprod"
 
