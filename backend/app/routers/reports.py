@@ -16,6 +16,7 @@ from ..db import get_db
 from ..deps import current_user, get_case, read_upload
 from ..models import BlockchainTransaction, Document, Organisation, Report, User, VerificationEvent
 from ..security import sha256_hex_str
+from ..serializers import explorer_url
 
 router = APIRouter(tags=["reports"])
 
@@ -85,7 +86,8 @@ def _anchor_for(db: Session, event_id: str | None):
         return None
     tx = db.scalar(select(BlockchainTransaction).where(BlockchainTransaction.verification_event_id == uuid.UUID(event_id))
                    .order_by(BlockchainTransaction.submitted_at.desc()).limit(1))
-    return {"network": tx.network, "tx_id": tx.tx_id, "status": tx.status, "confirmed_at": tx.confirmed_at} if tx else None
+    return {"network": tx.network, "tx_id": tx.tx_id, "status": tx.status, "confirmed_at": tx.confirmed_at,
+            "explorer_url": explorer_url(tx.network, tx.tx_id)} if tx else None
 
 
 @router.get("/api/public/verify/{reference}")
