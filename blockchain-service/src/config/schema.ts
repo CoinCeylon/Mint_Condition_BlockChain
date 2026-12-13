@@ -24,6 +24,8 @@ export const EnvSchema = z.object({
   SERVICE_KEY: z.string().min(32, "must be at least 32 characters"),
 
   CONFIRMATION_DEPTH: z.coerce.number().int().min(1).max(100).default(5),
+  // SQLite file that remembers what has already been anchored.
+  DB_PATH: z.string().min(1).default("anchors.db"),
   METADATA_LABEL: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER).default(7410),
 });
 

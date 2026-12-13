@@ -11,6 +11,7 @@ export interface LatestBlock {
   height: number;
   epoch: number;
   time: number;
+  slot: number;
 }
 
 // Carries the HTTP status. The message never includes the key.
@@ -52,4 +53,44 @@ export async function getAddressUtxos(address: string): Promise<Utxo[]> {
     }
   }
   return all;
+}
+export interface TxInfo {
+  block_height: number;
+}
+
+export interface TxMetadataEntry {
+  label: string;
+  json_metadata: unknown;
+}
+
+// 404 means "not on the chain (yet)", which is a normal answer.
+async function getOrNull<T>(path: string): Promise<T | null> {
+  try {
+    return await get<T>(path);
+  } catch (err) {
+    if (err instanceof ProviderError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+export function getTx(hash: string): Promise<TxInfo | null> {
+  return getOrNull<TxInfo>(`/txs/${hash}`);
+}
+
+export function getTxMetadata(hash: string): Promise<TxMetadataEntry[] | null> {
+  return getOrNull<TxMetadataEntry[]>(`/txs/${hash}/metadata`);
+}
+
+export function getProtocolParameters(): Promise<Record<string, string | number>> {
+  return get<Record<string, string | number>>("/epochs/latest/parameters");
+}
+
+export async function submitTx(cborHex: string): Promise<void> {
+  const res = await fetch(config.CARDANO_PROVIDER_URL + "/tx/submit", {
+    method: "POST",
+    headers: { "dmtr-api-key": config.CARDANO_PROVIDER_KEY, "Content-Type": "application/cbor" },
+    body: Buffer.from(cborHex, "hex"),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!res.ok) throw new ProviderError(res.status, `Provider rejected the transaction (HTTP ${res.status})`);
 }
