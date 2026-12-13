@@ -12,6 +12,7 @@ export default defineConfig({
       SERVICE_KEY: "a".repeat(64),
       CONFIRMATION_DEPTH: "5",
       METADATA_LABEL: "7410",
+      DB_PATH: ":memory:",
     },
   },
 });

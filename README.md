@@ -129,7 +129,9 @@ Blockchain service (`blockchain-service/.env`, never committed):
 
 | Variable | Purpose |
 |---|---|
-| `BLOCKFROST_PROJECT_ID` | API key for the Cardano Preprod provider (Blockfrost-compatible API, Demeter) |
+| `CARDANO_PROVIDER_URL` | Cardano Preprod endpoint (Blockfrost-compatible API, Demeter) |
+| `CARDANO_PROVIDER_KEY` | API key for that endpoint |
+| `WALLET_MNEMONIC` | 24-word testnet wallet |
 | `SERVICE_KEY` | Shared secret the backend sends as `X-Service-Key` |
 
 Wallet keys and API keys live only in local `.env` files. Other variables are listed in `blockchain-service/.env.example`.
@@ -154,11 +156,12 @@ Wallet keys and API keys live only in local `.env` files. Other variables are li
 - [x] Repository, licence, project structure
 - [x] Commitment scheme v1 with shared test vectors
 - [x] Blockchain service skeleton with Preprod safety lock
-- [ ] Document upload, hashing and storage
+- [x] Document upload, hashing and storage
+- [x] Anchoring service (submit, status, read-back)
 - [ ] First real Preprod anchoring transaction
 - [ ] End-to-end verification (Match / Mismatch / Not Found)
-- [ ] Reports with QR verification
-- [ ] Conflict detection and professional review events
+- [x] Reports with QR verification
+- [x] Conflict detection and professional review events
 
 ## What TerraLedger Does Not Claim
 
