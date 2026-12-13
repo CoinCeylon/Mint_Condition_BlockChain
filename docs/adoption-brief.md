@@ -1,7 +1,7 @@
 # TerraLedger — Adoption Brief
 
 **Team MintCondition · UniHack 2026 · Category: Governance & Social Impact (secondary: Business & Digital Services)**
-*Draft: sections marked **[INTERVIEW]** must be filled with real findings from customer discovery. We do not invent interview results.*
+*Customer discovery has not started (section 7). We do not invent interview results.*
 
 ## 1. The problem
 Sri Lankan property transactions depend on deeds, registry extracts, survey information and professional legal examination, spread across notary offices, surveyors, registries and historical paper records. Professionals struggle to establish where a document came from, to notice that a previously obtained file has changed, to keep one organised history per case, and to show *when* a check was done. A certified document can still need legal examination, and an unchanged file is not proof of ownership.
@@ -39,16 +39,18 @@ Illustrative only (hypothetical, not a forecast): 20 individual + 5 small firms 
 Distinct claims, reported independently, not a ladder of legal certainty: 0 Uploaded · 1 Fingerprinted · 2 Integrity anchored (independently checkable on Cardano) · 3 Source checked · 4 Professional review · 5 Institutional confirmation. The MVP delivers levels 0–2 (and rule-based flags for human review).
 
 ## 7. Customer discovery
-Target: 5–8 notaries, 2–3 legal practitioners, 2–3 buyers or real-estate professionals, 1–2 financial-sector professionals. Question guide: `docs/interview-guide.md`.
-| Item | Result |
-|---|---|
-| Interviews completed (anonymised) | **[INTERVIEW]** n = __ |
-| Validated pain points (with how many people raised each) | **[INTERVIEW]** |
-| Existing tools / how they check provenance today | **[INTERVIEW]** |
-| Willingness to pay / price feedback | **[INTERVIEW]** |
-| Pilot interest (offices willing to try) | **[INTERVIEW]** |
-| Prototype feedback and what we changed | **[INTERVIEW]** |
-| Surprises that contradicted our assumptions | **[INTERVIEW]** |
+**Status: no interviews have been conducted yet.** The problem statement, pricing and adoption path above are assumptions that we have not validated with notaries, lawyers, buyers or banks.
+
+Plan for the next 30 days, using `docs/interview-guide.md`:
+
+| Who | Target | What we need to learn |
+|---|---|---|
+| Notaries | 5-8 | How they check provenance today, time spent, whether they would use this |
+| Legal practitioners | 2-3 | Legal limits, how a report could be relied on |
+| Buyers or real-estate professionals | 2-3 | Whether a shareable report is useful |
+| Financial-sector professionals | 1-2 | What evidence a bank would accept |
+
+We will continue with a paid pilot only if offices confirm the problem, try the prototype and accept a price.
 
 ## 8. Risks and mitigations
 | Risk | Mitigation |
