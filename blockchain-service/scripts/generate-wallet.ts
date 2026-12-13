@@ -1,5 +1,5 @@
 import { MeshWallet } from "@meshsdk/core";
-import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENV_PATH = ".env";
 
@@ -11,7 +11,7 @@ if (!existsSync(ENV_PATH)) {
 const current = readFileSync(ENV_PATH, "utf8");
 
 // Safety: never overwrite an existing wallet (it may hold funds).
-if (/^WALLET_MNEMONIC=/m.test(current)) {
+if (/^WALLET_MNEMONIC=[ \t]*\S/m.test(current)) {
   console.error("WALLET_MNEMONIC already exists in .env. Refusing to overwrite.");
   process.exit(1);
 }
@@ -37,8 +37,9 @@ if (!address.startsWith("addr_test1")) {
 }
 
 // Write the secret words to .env only. They are never printed.
-const prefix = current.endsWith("\n") ? "" : "\n";
-appendFileSync(ENV_PATH, `${prefix}WALLET_MNEMONIC=${words.join(" ")}\n`);
+const line = `WALLET_MNEMONIC=${words.join(" ")}`;
+const empty = /^WALLET_MNEMONIC=[ \t]*(?=\r?$)/m; // the blank line copied from .env.example
+writeFileSync(ENV_PATH, empty.test(current) ? current.replace(empty, line) : `${current.trimEnd()}\n${line}\n`);
 
 console.log("Testnet wallet created. Secret words saved to .env (not shown).");
 console.log("Your public Preprod address:");
