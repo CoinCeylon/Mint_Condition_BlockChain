@@ -8,8 +8,34 @@ Blockchain integration service for the TerraLedger project.
 - Monitor transaction confirmation.
 - Verify document integrity.
 
-## Current implementation and local configuration
+## API
 
-The service currently exposes only `GET /health`. The backend also expects `POST /anchor`, `GET /tx/{id}`, and `GET /tx/{id}/metadata`; these endpoints are not implemented yet, so real anchoring and on-chain verification are not available. Do not treat a health response as a successful Cardano integration.
+All routes except `/health` need the `X-Service-Key` header.
 
-The service defaults to port 4000. To configure it locally, copy `.env.example` to `.env` and provide a Preprod provider URL and key, a funded testnet wallet mnemonic, and a shared service key. Set the backend `CHAIN_SERVICE_KEY` to the same shared key and `CHAIN_SERVICE_URL` to the service address. Docker Compose defaults to `http://host.docker.internal:4000`. Keep keys and wallet words private and never commit them.
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health` | Service is running |
+| POST | `/anchor` | `{idempotency_key, commitment, ref}` -> `202 {tx_id, status}` |
+| GET | `/tx/{id}` | `PENDING`, `CONFIRMED` or `FAILED` with confirmations |
+| GET | `/tx/{id}/metadata` | `{label, c, ref}` read back from the chain |
+
+## Setup (Node 22.13 or newer)
+
+```powershell
+npm install
+copy .env.example .env
+npx tsx scripts/generate-wallet.ts   # writes a testnet wallet to .env, prints the address
+# fill CARDANO_PROVIDER_URL, CARDANO_PROVIDER_KEY and SERVICE_KEY in .env
+# send test ADA to the address from the Cardano Preprod faucet
+npx tsx scripts/check-balance.ts
+npm test
+npm run dev                          # http://127.0.0.1:4000
+```
+
+Set the backend `CHAIN_SERVICE_KEY` to the same value as `SERVICE_KEY`. Never commit `.env`.
+
+## How anchoring stays safe
+- Only the commitment and an opaque event reference go on chain (label 7410).
+- Each transaction is saved to SQLite before it is submitted, so a retry does not anchor twice.
+- A transaction not seen on chain within about 2 hours is marked `FAILED` and can be retried.
+- Preprod only. The automated tests use an in-memory fake chain, not the real network.
