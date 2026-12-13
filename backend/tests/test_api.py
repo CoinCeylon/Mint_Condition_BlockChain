@@ -204,3 +204,13 @@ def test_verify_onchain(env):
     env.chain.tamper = True
     bad = env.client.post(f"/api/events/{ev_id}/verify-onchain", headers=h).json()
     assert bad["result"] == "MISMATCH" and bad["onchain_commitment_match"] is False
+
+
+def test_public_anchor_has_explorer_link(env):
+    h = env.login()
+    case = make_case(env, h)
+    event_id = upload(env, h, case["id"]).json()["event"]["id"]
+    env.client.post(f"/api/events/{event_id}/anchor", headers=h)
+    token = env.client.post(f"/api/cases/{case['id']}/reports", json={}, headers=h).json()["token"]
+    anchor = env.client.get(f"/api/public/verify/{token}").json()["documents"][0]["anchor"]
+    assert anchor["explorer_url"].startswith("https://preprod.cardanoscan.io/transaction/")
