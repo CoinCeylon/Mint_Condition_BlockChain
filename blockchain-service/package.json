@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@meshsdk/core": "^1.9.2",
+    "@meshsdk/core-cst": "^1.9.2",
     "fastify": "^5.12.8",
     "zod": "^4.6.7"
   }
