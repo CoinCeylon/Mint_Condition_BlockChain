@@ -2,7 +2,7 @@
 
 ## Run everything (Docker Desktop)
 ```powershell
-cd D:\blockchain
+# from the repository root
 docker compose up --build
 ```
 - API + interactive docs: http://localhost:8000/docs
