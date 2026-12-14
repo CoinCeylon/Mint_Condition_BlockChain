@@ -23,6 +23,12 @@ Upload deed → SHA-256 hash → build verification event → commitment C
 → anchor C on Cardano Preprod → re-upload later → Match / Mismatch / Not Found
 ```
 
+## Target Audience
+
+- **Primary — Notary Offices & Conveyancing Lawyers (Sri Lanka):** Legal practices handling deed preparation, title checks, and client evidence records that need tamper-evident audit trails.
+- **Secondary — Buyers, Sellers & Lending Institutions:** Parties reviewing a property transfer who want to independently verify a copy of a deed via a QR code or public verification link without needing an account.
+- **Tertiary — Surveyors & Compliance Auditors:** Professionals tracking parcel plans, registry extracts, and duplicate-document flags across cases.
+
 ## Key Features (MVP)
 
 - 🔐 Organisation-scoped login (one organisation = one notary office)
@@ -50,6 +56,21 @@ C          = SHA-256("TERRALEDGER-COMMIT-V1" || secret || H_event)
 ```
 
 The random secret makes `C` unlinkable to the document. Full specification: [`docs/commitment-spec.md`](docs/commitment-spec.md) · Shared test vectors: [`docs/test-vectors.json`](docs/test-vectors.json)
+
+## Cardano Integration
+
+TerraLedger uses **Cardano Preprod** as its public, immutable anchoring layer via **Mesh SDK** and a **Blockfrost-compatible Demeter** endpoint:
+
+- **Metadata Anchoring (Label `7410`):** Each verified event anchors only its 64-character commitment `C`, an opaque event reference, and schema version—keeping all personal data and PDFs off-chain.
+- **Preprod Safety Lock:** `blockchain-service` enforces `CARDANO_NETWORK=preprod` and `addr_test1...` addresses so testnet demos cannot accidentally touch mainnet.
+- **Confirmation Tracking:** Transactions are monitored until `CONFIRMATION_DEPTH=5` blocks, transitioning from `SUBMITTED` to `CONFIRMED` with direct **Cardanoscan** explorer links.
+- **Independent On-Chain Check:** Users can trigger a live read-back from Cardano (`VERIFIED`) that recomputes the local commitment and compares it against the on-chain metadata.
+
+## Sustainability
+
+- **Energy-Efficient Consensus:** Built on Cardano's Ouroboros Proof-of-Stake protocol, avoiding proof-of-work energy overhead.
+- **Minimal On-Chain Footprint:** Only compact cryptographic commitments (`~64` hex chars) are written to chain; PDFs remain in private S3/MinIO storage, keeping transaction sizes and fees predictable.
+- **Viable Revenue Model:** B2B SaaS subscription per notary office / legal firm, with optional per-anchor or tiered verification-report plans for high-volume conveyancing practices and banks.
 
 ## Architecture
 
@@ -83,45 +104,88 @@ flowchart LR
 ├── blockchain-service/   # Cardano anchoring, tx monitoring
 ├── docs/                 # Commitment spec, test vectors, architecture notes
 ├── sample-data/          # Demo deeds and test documents
+├── demo-screenshots/     # Captured Cardano Preprod & UI flow screenshots
 └── tests/                # End-to-end tests
 ```
 
-## Getting Started
+## Getting Started (Step-by-Step for Judges)
 
-### Docker Compose
+### Prerequisites
+- **Docker Desktop** (running)
+- **Node.js 22.13+** (`node -v`)
+- A free **Demeter** account (https://console.demeter.run) with a **Cardano Preprod Blockfrost** port (Endpoint URL & API Key)
 
-```sh
-docker compose up --build
+### 1. Configure `blockchain-service` and Testnet Wallet
+
+**macOS / Linux (`zsh`/`bash`):**
+```bash
+cd blockchain-service
+npm install
+cp .env.example .env
+npx tsx scripts/generate-wallet.ts
 ```
-
-Open the frontend at http://localhost:5173 and the API documentation at http://localhost:8000/docs. The blockchain service still runs separately; configure `CHAIN_SERVICE_URL` and `CHAIN_SERVICE_KEY` as needed. For phone-accessible QR links, see [`frontend/README.md`](frontend/README.md).
-
-### Backend
-
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pytest -q
-uvicorn app.main:app --reload    # http://localhost:8000/health
-```
-
-### Blockchain service
-
+**Windows (PowerShell):**
 ```powershell
 cd blockchain-service
 npm install
-copy .env.example .env           # fill in values, see Configuration below
-npm test
-npm run dev
+copy .env.example .env
+npx tsx scripts/generate-wallet.ts
 ```
 
-### Frontend
+1. Copy the `addr_test1...` address printed by `generate-wallet.ts` (`WALLET_MNEMONIC` is saved automatically to `blockchain-service/.env`).
+2. Generate a shared `SERVICE_KEY`:
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
+3. Fill in `blockchain-service/.env`:
+   - `CARDANO_PROVIDER_URL=` (Demeter Preprod Blockfrost URL, **no trailing `/`**)
+   - `CARDANO_PROVIDER_KEY=` (Demeter API key)
+   - `SERVICE_KEY=` (the 64-char hex key generated above)
+4. Create `.env` in the **repository root** with the same key:
+   ```bash
+   CHAIN_SERVICE_KEY=<same-64-char-hex-key>
+   ```
 
-See [`frontend/README.md`](frontend/README.md) for setup, API configuration and phone-accessible QR testing.
+### 2. Fund the Preprod Wallet & Start `blockchain-service`
+1. Request free test ADA (`tADA`) from the Cardano Testnet Faucet (https://docs.cardano.org/cardano-testnets/tools/faucet) using **Preprod** and your `addr_test1...` address.
+2. Verify balance and start the service (keep this terminal open):
+   ```bash
+   cd blockchain-service
+   npx tsx scripts/check-balance.ts   # Should show Balance > 0 tADA
+   npm test                           # Unit tests
+   npm run dev                        # Listens on http://127.0.0.1:4000
+   ```
 
-> Docker Compose starts the frontend, backend, database and object storage; start the blockchain service separately for Cardano operations.
+### 3. Start the Application Stack & Run End-to-End Tests
+In a second terminal from the **repository root**:
+```bash
+docker compose up --build -d
+```
+Wait ~30–60 seconds for PostgreSQL, MinIO, FastAPI backend, and React frontend to become healthy, then run the full end-to-end smoke test (submits a real Preprod transaction and waits for confirmation):
+```bash
+docker compose exec backend python scripts/e2e_smoke.py --wait
+```
+It should end with **`ALL GOOD`** and print a Cardanoscan Preprod transaction link.
+
+- **Web App:** http://localhost:5173
+- **API Docs (Swagger):** http://localhost:8000/docs
+- **Demo Login:** `notary@terraledger.test` / `ChangeMe123!`
+- **Sample Test Files:** `sample-data/deed_original.pdf` and `sample-data/deed_tampered.pdf`
+- **Demo Screenshots:** See [`demo-screenshots/README.md`](demo-screenshots/README.md) for captured flow walkthroughs.
+
+### Optional: Running Backend & Frontend Outside Docker
+
+**Backend:**
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pytest -q
+uvicorn app.main:app --reload
+```
+
+**Frontend:** See [`frontend/README.md`](frontend/README.md) for local Vite setup and phone-accessible QR testing.
 
 ## Configuration
 
@@ -158,8 +222,8 @@ Wallet keys and API keys live only in local `.env` files. Other variables are li
 - [x] Blockchain service skeleton with Preprod safety lock
 - [x] Document upload, hashing and storage
 - [x] Anchoring service (submit, status, read-back)
-- [ ] First real Preprod anchoring transaction
-- [ ] End-to-end verification (Match / Mismatch / Not Found)
+- [x] First real Preprod anchoring transaction
+- [x] End-to-end verification (Match / Mismatch / Not Found)
 - [x] Reports with QR verification
 - [x] Conflict detection and review flags
 
