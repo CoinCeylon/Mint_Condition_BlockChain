@@ -4,6 +4,8 @@
 
 UniHack 2026 · Team **MintCondition**
 
+🎬 **Demo Video:** [Watch the TerraLedger Demo Video](https://drive.google.com/drive/folders/106bF84HgUhwmQsyqPOm8WMare8bGdqem?usp=sharing)
+
 > ⚠️ Testnet only (Cardano Preprod). No real funds. TerraLedger proves that a document has **not been altered** since it was anchored. It does **not** determine legal ownership or replace the Land Registry.
 
 ---
