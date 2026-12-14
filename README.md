@@ -65,7 +65,7 @@ TerraLedger uses **Cardano Preprod** as its public, immutable anchoring layer vi
 
 - **Metadata Anchoring (Label `7410`):** Each verified event anchors only its 64-character commitment `C`, an opaque event reference, and schema version—keeping all personal data and PDFs off-chain.
 - **Preprod Safety Lock:** `blockchain-service` enforces `CARDANO_NETWORK=preprod` and `addr_test1...` addresses so testnet demos cannot accidentally touch mainnet.
-- **Confirmation Tracking:** Transactions are monitored until `CONFIRMATION_DEPTH=5` blocks, transitioning from `SUBMITTED` to `CONFIRMED` with direct **Cardanoscan** explorer links.
+- **Confirmation Tracking:** Transactions are monitored until `CONFIRMATION_DEPTH=5` blocks, transitioning from `Pending` to `CONFIRMED` with direct **Cardanoscan** explorer links.
 - **Independent On-Chain Check:** Users can trigger a live read-back from Cardano (`VERIFIED`) that recomputes the local commitment and compares it against the on-chain metadata.
 
 ## Sustainability
