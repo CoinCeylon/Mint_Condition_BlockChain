@@ -81,9 +81,10 @@ flowchart LR
 ├── frontend/             # Web app: login, cases, upload, verification, reports
 ├── backend/              # FastAPI: auth, cases, documents, hashing, commitments
 ├── blockchain-service/   # Cardano anchoring, tx monitoring
-├── docs/                 # Commitment spec, test vectors, architecture notes
+├── docs/                 # Commitment spec, API, security, adoption brief
+├── demo-screenshots/     # Evidence from the running system
 ├── sample-data/          # Demo deeds and test documents
-└── tests/                # End-to-end tests
+└── tests/                # Guide to where the tests live
 ```
 
 ## Getting Started
@@ -94,7 +95,7 @@ flowchart LR
 docker compose up --build
 ```
 
-Open the frontend at http://localhost:5173 and the API documentation at http://localhost:8000/docs. The blockchain service still runs separately; configure `CHAIN_SERVICE_URL` and `CHAIN_SERVICE_KEY` as needed. For phone-accessible QR links, see [`frontend/README.md`](frontend/README.md).
+Open the frontend at http://localhost:5173 and the API documentation at http://localhost:8000/docs. The blockchain service runs separately (below). Without it, everything except anchoring and on-chain checks works. For phone-accessible QR links, see [`frontend/README.md`](frontend/README.md).
 
 ### Backend
 
@@ -110,11 +111,29 @@ uvicorn app.main:app --reload    # http://localhost:8000/health
 ### Blockchain service
 
 ```powershell
-cd blockchain-service
+cd blockchain-service               # needs Node 22.13 or newer
 npm install
-copy .env.example .env           # fill in values, see Configuration below
+copy .env.example .env
+npx tsx scripts/generate-wallet.ts  # testnet wallet; fund it from the Preprod faucet
+# fill in the other values, see Configuration below
 npm test
 npm run dev
+```
+
+### Connect the backend to the blockchain service
+
+Create a `.env` file in the repository root (never committed), then run `docker compose up -d --force-recreate backend`:
+
+```
+CHAIN_SERVICE_KEY=<same value as SERVICE_KEY in blockchain-service/.env>
+```
+
+### End-to-end check
+
+With both running:
+
+```sh
+docker compose exec backend python scripts/e2e_smoke.py --wait
 ```
 
 ### Frontend
@@ -132,7 +151,7 @@ Blockchain service (`blockchain-service/.env`, never committed):
 | `CARDANO_PROVIDER_URL` | Cardano Preprod endpoint (Blockfrost-compatible API, Demeter) |
 | `CARDANO_PROVIDER_KEY` | API key for that endpoint |
 | `WALLET_MNEMONIC` | 24-word testnet wallet |
-| `SERVICE_KEY` | Shared secret the backend sends as `X-Service-Key` |
+| `SERVICE_KEY` | Shared secret (at least 32 characters) the backend sends as `X-Service-Key` |
 
 Wallet keys and API keys live only in local `.env` files. Other variables are listed in `blockchain-service/.env.example`.
 
@@ -150,6 +169,14 @@ Wallet keys and API keys live only in local `.env` files. Other variables are li
 | POST | `/api/verification/check` | Re-upload and verify a document |
 | POST | `/api/cases/{id}/reports` | Generate shareable report with QR |
 | GET | `/api/public/verify/{reference}` | Public limited verification view |
+
+## Documentation
+
+- [How it works](docs/how-it-works.md)
+- [Architecture and security](docs/architecture-security.md)
+- [API](docs/api.md)
+- [Adoption brief](docs/adoption-brief.md)
+- [Demo evidence](demo-screenshots/README.md)
 
 ## Roadmap
 
