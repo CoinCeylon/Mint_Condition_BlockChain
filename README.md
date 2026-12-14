@@ -222,7 +222,7 @@ Wallet keys and API keys live only in local `.env` files. Other variables are li
 - [x] Blockchain service skeleton with Preprod safety lock
 - [x] Document upload, hashing and storage
 - [x] Anchoring service (submit, status, read-back)
-- [x] First real Preprod anchoring transaction
+- [x] First real Preprod anchoring transaction ([evidence](demo-screenshots/README.md))
 - [x] End-to-end verification (Match / Mismatch / Not Found)
 - [x] Reports with QR verification
 - [x] Conflict detection and review flags
