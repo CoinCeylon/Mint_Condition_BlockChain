@@ -238,8 +238,8 @@ Wallet keys and API keys live only in local `.env` files. Other variables are li
 
 | Member | Role |
 |---|---|
-| Ayyash | Backend, product, data model |
 | Nithika | Frontend and UX |
+| Ayyash | Backend, product, data model |
 | Hafees | Cardano integration and security |
 
 ## Licence
