@@ -18,7 +18,7 @@ Uses `sample-data/` (fictional). Rehearse twice. **Pre-record a fallback video**
 | 2:15–2:40 | Conflict flag | "The same deed turns up in a second case. We flag it for human review. We never accuse anyone or decide ownership." | Upload the original into case 2; flag appears; resolve it with a note. |
 | 2:40–3:00 | Report and QR | "The notary shares a report. The QR opens a limited public page: no filenames, no personal data, expires, can be revoked." | Generate report, scan the QR on a phone, drop a file on the public page = MATCH. |
 | 3:00–3:20 | Midnight | Say honestly whether it was built. If not: "Midnight is scoped future work for proving a review claim privately; we did not simulate it." | One sentence only. |
-| 3:20–4:00 | Business and close | "B2B subscription: LKR 3,000 individual, 8,000 small firm. [Interview findings: n offices, what they said.] We prove integrity, not ownership, and need no government integration to start." | Interview numbers from `docs/adoption-brief.md` section 7. |
+| 3:20–4:00 | Business and close | "B2B subscription: LKR 3,000 individual, 8,000 small firm. Customer interviews are planned for the next 30 days. We prove integrity, not ownership, and need no government integration to start." | Interview plan from `docs/adoption-brief.md` section 7. |
 
 ## Likely judge questions
 - **Why blockchain, not just a database?** A separately verifiable record of the commitment that other organisations can check without trusting our database. It proves a commitment existed, not that the document is true.
@@ -26,7 +26,7 @@ Uses `sample-data/` (fictional). Rehearse twice. **Pre-record a fallback video**
 - **Does the chain expose anything?** Only schema version, an opaque event id and the commitment.
 - **Can a notary fake an anchor?** The anchor timestamp comes from the chain; the content proves only what was committed.
 - **Is this legal proof?** No. It supports integrity evidence; legal examination continues as normal.
-- **Who pays and why would they stay?** Offices pay for time saved and evidence history; interview findings back it (cite real numbers only).
+- **Who pays and why would they stay?** Our assumption is that offices will pay for time saved and evidence history; we will test it in interviews.
 
 ## Recording checklist
 - [ ] 2–4 minutes, audio clear, no secrets or API keys visible (hide `.env`, wallet words, browser tabs).
